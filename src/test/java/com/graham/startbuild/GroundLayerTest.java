@@ -22,6 +22,17 @@ class GroundLayerTest {
     }
 
     @Test
+    void ownGrassOverACellarIsTheGround() {
+        // Flower_Cottage_Dio_Shera 71x68: six layers of cellar (stone walls, barrels), a full stone slab, then grass
+        // over the whole box - was put in at the cellar floor, the slab standing out of the land as a platform
+        assertEquals(7, SchematicModel.groundLayer(71 * 68, new int[]{194, 160, 139, 137, 129, 282, 4614, 4621, 2001, 1038},
+                new int[]{10, 0, 0, 0, 0, 0, 46, 4251, 80, 0}, 1));
+        // a snowy roof (wide, all snow) over an attic that is mostly air is not the ground
+        assertEquals(-1, SchematicModel.groundLayer(20 * 20, new int[]{120, 80, 80, 80, 300, 100, 380},
+                new int[]{0, 0, 0, 0, 0, 0, 380}, -1));
+    }
+
+    @Test
     void floorOnAPlinthGoesLevelWithTheGround() {
         // medieval_mansion_b1 49x46: concrete base, three layers of stone plinth, the floor, the door on it
         assertEquals(4, SchematicModel.groundLayer(49 * 46, new int[]{0, 1922, 1772, 1616, 1000, 443}, new int[]{0, 304, 133, 0, 12, 0}, 5));

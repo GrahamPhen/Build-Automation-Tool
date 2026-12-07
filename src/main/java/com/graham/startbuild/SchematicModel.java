@@ -241,7 +241,8 @@ final class SchematicModel {
     /**
      * Which layer's top goes level with the ground - pure arithmetic, unit-tested. In order:
      *  1. the build brings its own ground (layers from the bottom that are mostly grass / dirt / its pond,
-     *     covering a good part of the box): the top of that is the ground;
+     *     covering a good part of the box): the top of that is the ground; or its land is a wide slab further
+     *     up with a cellar under it: the top of that slab;
      *  2. a door with a plinth or foundation under its floor (every layer below the floor covers half the
      *     box): the floor goes level with the ground and the plinth into it (at most 5 layers down);
      *  3. a door on the lowest layer: that floor is level with the ground (not a step up onto it);
@@ -261,6 +262,13 @@ final class SchematicModel {
             else break;
         }
         if (terrainTop >= 0) return terrainTop;
+        // 1b. the build's own land sits on a full slab with a cellar / mine below it (Flower_Cottage_Dio_Shera:
+        //     six layers of cellar, a stone slab, then grass over the whole box). Taking the cellar floor as the
+        //     ground left the whole slab standing out of the land as a platform with cliff edges. The land is the
+        //     highest wide, mostly-earth layer resting on another wide layer (a snowy roof rests on an attic).
+        for (int y = solid.length - 1; y > first; y--) {
+            if (solid[y] * 10 >= area * 6 && earth[y] * 10 >= solid[y] * 4 && solid[y - 1] * 10 >= area * 6) return y;
+        }
         int floor = door - 1;
         if (floor >= first && floor - first <= 4) {
             boolean plinth = true;
