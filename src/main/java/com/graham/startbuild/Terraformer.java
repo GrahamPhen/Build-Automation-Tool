@@ -46,7 +46,7 @@ final class Terraformer {
     }
 
     record Plan(List<Part> parts, int cut, int filled, int treeBlocks, int trees, int radius,
-                BlockState surface, BlockState subsurface, int floodRisk, int planted, int wetFill) {
+                BlockState surface, BlockState subsurface, int floodRisk, int planted, int wetFill, boolean snowy) {
         String describe() {
             return String.format("%,d block(s) to clear (%d tree(s), %,d tree blocks), %,d to place (%d plant(s)), blend radius %d; "
                             + "ground %s over %s%s%s", cut, trees, treeBlocks, filled, planted, radius, name(surface), name(subsurface),
@@ -259,7 +259,7 @@ final class Terraformer {
             if (!level.getBlockState(p).getFluidState().isEmpty()) wetFill++;
         }
         return new Plan(parts, clear.size() + treeBlocks, fill.size(), treeBlocks, trees.size(), blend[0],
-                surface, subsurface, floodRisk, planted, wetFill);
+                surface, subsurface, floodRisk, planted, wetFill, snowy);
     }
 
     /**

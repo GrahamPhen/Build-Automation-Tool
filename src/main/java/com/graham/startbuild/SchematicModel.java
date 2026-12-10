@@ -234,6 +234,41 @@ final class SchematicModel {
         if (dropped > 0) StartBuildMod.LOGGER.info("[StartBuild] schematic: {} plant(s) below the ground level left out", dropped);
     }
 
+    /**
+     * On a snowy site the build's own land (the creator's grass / dirt around the house) gets a snow layer, placed
+     * by the character like any other block - Snowdrop_House stood on a bare green disc in a snowfield. Only open
+     * ground near the ground layer with nothing of the build above it (not under eaves, not a roof garden).
+     * @return how many snow layers were added
+     */
+    int snowOverOwnGround() {
+        int added = 0, maxY = Math.min(sizeY - 2, Math.max(groundLayer, 0) + 2);
+        for (int z = 0; z < sizeZ; z++) {
+            for (int x = 0; x < sizeX; x++) {
+                for (int y = maxY; y >= 0; y--) {
+                    BlockState s = states[index(x, y, z)];
+                    if (s == null) continue;
+                    if (snowable(s) && openAbove(x, y, z)) {
+                        states[index(x, y + 1, z)] = Blocks.SNOW.defaultBlockState();
+                        added++;
+                    }
+                    break;                                  // only the column's top block below maxY
+                }
+            }
+        }
+        solidCount += added;
+        return added;
+    }
+
+    private boolean openAbove(int x, int y, int z) {
+        for (int yy = y + 1; yy < sizeY; yy++) if (states[index(x, yy, z)] != null) return false;
+        return true;
+    }
+
+    private static boolean snowable(BlockState s) {
+        return s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.DIRT) || s.is(Blocks.COARSE_DIRT) || s.is(Blocks.PODZOL)
+                || s.is(Blocks.ROOTED_DIRT) || s.is(Blocks.MYCELIUM);
+    }
+
     private static boolean landPlant(BlockState s) {
         return s.getBlock() instanceof VegetationBlock && !(s.getBlock() instanceof LilyPadBlock) && s.getFluidState().isEmpty();
     }

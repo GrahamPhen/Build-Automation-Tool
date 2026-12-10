@@ -800,6 +800,10 @@ final class NaturalSession {
                 return;
             }
             if (bad != null) StartBuildMod.chat("§eThis site is costly: " + bad + ". /stopbuild to pick another.");
+            if (plan.snowy()) {
+                int snow = model.snowOverOwnGround();
+                if (snow > 0) StartBuildMod.LOGGER.info("[StartBuild] snowy site: {} snow layer(s) added on the build's own ground", snow);
+            }
         }
         rememberSite(origin.offset(model.sizeX / 2, 0, model.sizeZ / 2), schematicName);
         recordingByUs = false;
